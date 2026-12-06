@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38">
+  <title>आमदनी और खर्च | Farm Management</title><link rel="stylesheet" href="../styles.css">
+  <script defer src="../js/records.js"></script><script defer src="../js/ledger.js"></script><script defer src="../js/app.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner"><a class="back-link" href="dashboard.html" aria-label="होम पेज पर वापस जाएँ">←</a><div><p class="eyebrow">आपका फ़ार्म · हिसाब-किताब</p><h1>आमदनी और खर्च</h1><p class="header-caption">हर लेन-देन यहाँ आसानी से लिखें</p></div></div></header>
+  <main><section class="panel ledger-page" id="ledger">
+    <div class="section-heading ledger-heading"><div><p class="eyebrow">नया रिकॉर्ड</p><h2>लेन-देन दर्ज करें</h2><p class="note">पहले प्रकार चुनें, फिर राशि और बाकी जानकारी भरें।</p></div></div>
+    <p id="appStatus" class="status-message" role="status" aria-live="polite">रिकॉर्ड लोड हो रहे हैं…</p>
+    <div class="summary" aria-live="polite"><div class="metric"><span>कुल आमदनी</span><strong class="positive" id="incomeTotal">₹0</strong></div><div class="metric"><span>कुल खर्च</span><strong class="negative" id="expenseTotal">₹0</strong></div><div class="metric"><span>बाकी</span><strong id="balanceTotal">₹0</strong></div></div>
+    <form id="entryForm"><div class="form-grid">
+      <label>यह किसका हिसाब है?<select id="type" required><option value="expense">खर्च</option><option value="income">आमदनी</option></select></label>
+      <label>फसल / विभाग<input id="crop" maxlength="100" required placeholder="जैसे: टमाटर"></label>
+      <label>किस तारीख का?<input id="date" type="date" required></label>
+      <label>कितने रुपये?<input id="amount" type="number" min="0.01" max="99999999999.99" step="0.01" inputmode="decimal" required placeholder="उदाहरण: 500"></label>
+      <label>किसको दिए / किससे मिले?<input id="party" maxlength="100" placeholder="नाम (ज़रूरी नहीं)"></label>
+      <label>किस चीज़ का?<select id="category" required><option value="">श्रेणी चुनें</option><option>बीज</option><option>खाद / उर्वरक</option><option>सिंचाई</option><option>मजदूरी</option><option>परिवहन</option><option>फसल बिक्री</option><option>दूध बिक्री</option><option>अन्य</option></select></label>
+      <label class="wide">छोटा सा विवरण<input id="description" maxlength="500" required placeholder="जैसे: बीज खरीदे या टमाटर बेचे"></label>
+      <div class="form-actions"><button id="submitButton" type="submit">हिसाब सेव करें</button><button id="cancelEdit" type="button" class="secondary" hidden>बदलाव रद्द करें</button><button type="reset" class="secondary">फ़ॉर्म साफ़ करें</button></div>
+    </div></form>
+    <details class="filters"><summary>पुराने रिकॉर्ड देखें या डाउनलोड करें</summary><div class="tools">
+      <label>फसल / विभाग<select id="filterCrop"><option value="">सभी</option></select></label><label>श्रेणी<select id="filterCategory"><option value="">सभी श्रेणियाँ</option><option>बीज</option><option>खाद / उर्वरक</option><option>सिंचाई</option><option>मजदूरी</option><option>परिवहन</option><option>फसल बिक्री</option><option>दूध बिक्री</option><option>अन्य</option></select></label>
+      <label>तारीख से<input id="filterFrom" type="date"></label><label>तारीख तक<input id="filterTo" type="date"></label>
+      <button id="clearFilters" type="button" class="secondary">फ़िल्टर हटाएँ</button><button id="exportCsv" type="button" class="secondary">रिकॉर्ड डाउनलोड करें (CSV)</button>
+    </div></details>
+    <div class="table-wrap"><table><thead><tr><th>तारीख</th><th>प्रकार</th><th>श्रेणी</th><th>फसल / विभाग</th><th>किससे / किसको</th><th>विवरण</th><th>राशि</th><th>कार्य</th></tr></thead><tbody id="entryRows"></tbody></table><p id="emptyMessage" class="empty" hidden>अभी कोई हिसाब नहीं लिखा है। ऊपर से पहला हिसाब जोड़ें।</p></div>
+  </section><footer><p>Records are saved to the database. If the API is unavailable, the app reports an error and does not save changes.</p><span><a href="dashboard.html">← होम पेज पर जाएँ</a></span></footer></main>
+</body></html>

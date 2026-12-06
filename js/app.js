@@ -1,6 +1,5 @@
-const { loadRecords: loadLegacyRecords } = window.FarmRecords;
 const { filterRecords, formatMoney, makeCsv, summarize } = window.FarmLedger;
-const API = 'http://localhost:8080/api/transactions';
+const API = '/api/transactions';
 const byId = id => document.getElementById(id);
 const form = byId('entryForm'), dateInput = byId('date'), rows = byId('entryRows');
 const filterInputs = { crop: byId('filterCrop'), category: byId('filterCategory'), from: byId('filterFrom'), to: byId('filterTo') };
@@ -10,23 +9,16 @@ function setStatus(message, kind='') { const el=byId('appStatus'); el.textConten
 function toAPI(r) { return {date:r.date,type:r.type,amount:Number(r.amount),category:r.category,crop:r.crop,paid_by_or_received_by:r.party||'',notes:r.description}; }
 function fromAPI(r) { return {id:String(r.id),date:r.date,type:r.type,amount:Number(r.amount),category:r.category,crop:r.crop,party:r.paid_by_or_received_by||'',description:r.notes}; }
 async function request(url, options={}) { const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}}); if(!response.ok){let message=`Request failed (${response.status})`; try{message=(await response.json()).error||message;}catch{} throw Error(message);} return response.status===204?null:response.json(); }
-async function syncLegacy() {
-  if (localStorage.getItem('farm-management-api-import-v1')) return;
-  const legacy=loadLegacyRecords();
-  if (legacy.length) { for (const record of legacy) await request(API,{method:'POST',body:JSON.stringify(toAPI(record))}); }
-  localStorage.setItem('farm-management-api-import-v1','done');
-}
 async function refresh() {
   try {
-    await request('http://localhost:8080/api/health');
-    await syncLegacy();
+    await request('/api/auth/me');
     records = (await request(API)).map(fromAPI);
     apiOnline = true;
     setStatus('Connected to the database. Records are loaded from the server.', 'success');
   } catch (error) {
     apiOnline = false;
     records = [];
-    setStatus(`Database/API unavailable. Could not load server records. ${error.message}`, 'error');
+    setStatus(error.message === 'Please sign in' ? 'Please sign in from the home page before opening your ledger.' : `Database/API unavailable. Could not load server records. ${error.message}`, 'error');
   }
   render();
 }
@@ -51,7 +43,7 @@ function resetForm(){editingId=null;form.reset();dateInput.value=today();byId('s
 async function removeRecord(record) {
   if (!confirm('Remove this record?')) return;
   try {
-    if (!apiOnline) throw Error('Database is not connected. Nothing was deleted.');
+    if (!apiOnline) throw Error('Sign in and connect to the database before deleting.');
     await request(`${API}/${encodeURIComponent(record.id)}`, {method:'DELETE'});
     await refresh();
   } catch (error) {
@@ -64,7 +56,7 @@ form.addEventListener('submit', async event => {
   const record = {id:editingId||String(Date.now()),type:byId('type').value,crop:byId('crop').value.trim(),date:dateInput.value,amount:Number(byId('amount').value),category:byId('category').value,party:byId('party').value.trim(),description:byId('description').value.trim()};
   if (!record.crop || !record.category || !record.date || !record.description || !Number.isFinite(record.amount) || record.amount <= 0) return;
   try {
-    if (!apiOnline) throw Error('Database is not connected. Nothing was saved.');
+    if (!apiOnline) throw Error('Sign in and connect to the database before saving.');
     const saved = await request(editingId ? `${API}/${encodeURIComponent(editingId)}` : API, {method:editingId?'PUT':'POST',body:JSON.stringify(toAPI(record))});
     record.id = String(saved.id);
     if (editingId) records = records.map(item => item.id === editingId ? record : item); else records = [...records, record];

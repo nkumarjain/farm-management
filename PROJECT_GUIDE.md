@@ -1,4 +1,4 @@
-# Farm Management — Project Guide
+﻿# Farm Management â€” Project Guide
 
 ## 1. Our Mission
 
@@ -29,7 +29,8 @@ Our first pilot farm is **Annapurna Prakritik Krishi Kendra**, Madhya Pradesh. T
 - `styles.css` contains the responsive presentation.
 - `js/app.js` connects the form and page interactions.
 - `js/ledger.js` contains calculations, filtering, and CSV formatting.
-- `js/records.js` is the persistence adapter. It currently uses browser local storage and keeps the existing `farm-management-ledger-v1` key.
+- `worker/index.js` provides the authenticated Cloudflare Worker API; `migrations/d1/` defines the D1 schema; `public/` contains the deployed static assets.
+- `js/records.js` only reads the old `farm-management-ledger-v1` browser records when a signed-in farmer explicitly imports them. The permanent transaction store is D1.
 
 The ledger rules should not read from the DOM or local storage. When replacing browser storage with a server or database, replace the persistence adapter while keeping record fields and ledger rules stable. Classic JavaScript files are used so the dashboard can be opened from `index.html` without a local web server.
 
@@ -71,28 +72,29 @@ The long-term product must support independent farmer accounts.
 
 Each farmer must only access their own authorized farm data. Authentication, authorization, server-side validation, backups, and secure database design are required before launching a shared multi-user service.
 
-Browser storage is acceptable for an initial local prototype, but it is not a secure multi-user database and does not automatically sync across devices.
+Browser storage is not used as the permanent database. Old prototype records can be explicitly imported into the signed-in farmer account.
 
 ## 5. Current Status
 
-- The Hindi home dashboard and income/expense ledger are separate HTML pages, with styles, UI behavior, ledger rules, and browser storage kept in separate files.
-- Existing local ledger records remain compatible because the storage key and record fields are preserved.
+- The Hindi home dashboard and income/expense ledger remain separate HTML pages with styles, UI behavior, and ledger rules kept in separate files.
+- Existing local prototype records can be explicitly imported from the same browser after sign-in; the old copy is retained. D1 is the permanent transaction store.
 - The ledger supports add, edit, delete, totals, crop/category/date filters, and CSV export.
 - Crop, dairy, partnership, employee, and report dashboard cards remain navigation placeholders; do not describe them as implemented.
-- The app uses plain HTML, CSS, and JavaScript without package or build dependencies. Open `index.html` to use it.
+- The Cloudflare app uses plain HTML, CSS, and JavaScript for its frontend, with Wrangler for local Worker/D1 development. Run `npm install` and `npm run dev` as described in `README.md`.
+- The Go + MySQL backend remains in the repository as a migration fallback until the Worker deployment has been verified.
 - Inspect the actual project files before making changes.
 
 ## 6. Development Roadmap
 
 1. Inspect and document the current project.
-2. Implement income and expense recording with persistent local storage.
-3. Test adding, editing, deleting, refreshing, and calculating totals.
+2. Verify farmer registration, login, sessions, and per-farmer transaction isolation on Cloudflare D1.
+3. Verify ledger add, edit, delete, refresh, totals, filters, and CSV export on the Worker deployment.
 4. Implement crop-wise accounts.
 5. Implement dairy customers, daily milk sales, monthly bills, and payments.
 6. Implement partnership accounting.
 7. Implement employee records and reports.
 8. Add backup/export.
-9. Plan and build secure authentication and a shared database for multiple farmers.
+9. Add D1-backed account recovery, backup, and remaining farm modules.
 10. Test with the pilot farm before wider release.
 
 ## 7. Instructions for Codex

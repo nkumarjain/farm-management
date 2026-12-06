@@ -1,145 +1,128 @@
-# Farm Management
+﻿# Farm Management
 
-This project is a small farm ledger with a plain HTML/CSS/JavaScript frontend and a Go + Chi backend. The backend stores transactions in a remote TiDB Cloud database using its MySQL-compatible connection. The frontend is served locally by Python.
+Farm Management is a Hindi-first farm ledger hosted on Cloudflare Workers. The Worker handles the API, D1 stores farmer accounts and transactions, and Workers Static Assets serves the frontend from `public/`. The existing Go/MySQL implementation remains in the repository as a fallback while the Cloudflare version is introduced.
 
-## What you need
+Implemented screens and actions include farmer registration/login, income and expense entries, edit/delete, totals, date/category/crop filters, and CSV export. The dashboardâ€™s crop and reports links currently point to the ledger; dairy, partnership, and employee cards remain roadmap placeholders.
 
-Install these once on your Windows 10 or Windows 11 computer:
+## Requirements on Windows
 
-- **Go 1.22 or newer**. The required version is listed in `go.mod`.
-- **Python 3**. It is used only to serve the frontend files locally.
-- **Visual Studio Code** (VS Code) to open and edit the project.
-- A **TiDB Cloud** cluster, database username, and password. The cluster must allow connections from your computer's network/IP address.
-- Internet access the first time you start the backend, so Go can download the project's dependencies and connect to TiDB Cloud.
+- Windows 10 or 11 with PowerShell.
+- Node.js 20 or newer (includes npm).
+- A Cloudflare account for remote D1 and deployment. Local development uses Wrangler and a local SQLite D1 database.
+- Git and a GitHub repository for GitHub Actions deployment (optional for local development).
 
-You do not need to install MySQL locally. The project already includes its MySQL-compatible Go driver. The database schema can be run in TiDB Cloud's SQL Editor.
-
-## One-time setup
-
-### 1. Open the project in VS Code
-
-1. Start VS Code.
-2. Choose **File > Open Folder...**.
-3. Select the `farm-magnement` project folder (the folder containing `main.go`, `go.mod`, `index.html`, and `migrations`).
-4. If VS Code asks whether you trust the folder, trust it only if you know this is your project.
-
-You can also open PowerShell in the project folder and run `code .` if the VS Code command is installed.
-
-### 2. Create the local environment file
-
-In VS Code's Explorer, create a new file in the project folder named `.env`. Enter the settings below, then replace the sample host, username, and password with your own TiDB Cloud values. Do not copy real credentials from a shared example file. Keep `.env` private. Do not paste its contents into messages or commit it to source control.
-
-Open `.env` and fill in these values using **Connect** details in your TiDB Cloud cluster:
-
-```dotenv
-DB_HOST=your-cluster-host-from-tidb
-DB_PORT=4000
-DB_USER=your-tidb-username
-DB_PASSWORD=your-tidb-password
-DB_NAME=farm_management
-DB_TLS=true
-SERVER_ADDR=:8080
-```
-
-Replace the example host, username, and password with the values shown by TiDB Cloud. Do not include angle brackets or quote the values. `DB_PORT` is normally `4000`; use the port shown by the cluster's **Connect** details. Keep `DB_TLS=true` for TiDB Cloud. The migration and application use the database name `farm_management`; make sure `DB_NAME` has exactly that value.
-
-At startup, the backend reads `.env` from its current working folder. If a variable is already set in Windows or the terminal, that environment value takes precedence over `.env`.
-
-### 3. Create and initialize the TiDB database
-
-The schema file is `migrations/001_create_transactions.sql`. It creates the `farm_management` database and the `transactions` table used by the app.
-
-1. Sign in to the [TiDB Cloud console](https://tidbcloud.com/).
-2. Open the cluster used by this app and choose **SQL Editor**, if it is available for that cluster.
-3. Open `migrations/001_create_transactions.sql` in VS Code, copy its full contents, and paste them into TiDB Cloud's SQL Editor.
-4. Run all statements in order. In the TiDB Cloud SQL Editor on Windows, **Shift+Ctrl+Enter** runs all statements, as described in the [TiDB Cloud SQL Editor guide](https://docs.pingcap.com/tidbcloud/explore-data-with-sql-editor/). Confirm the editor reports success.
-5. Confirm that `farm_management` contains the `transactions` table. The app expects this table when listing or saving records.
-
-TiDB Cloud SQL Editor availability depends on the cluster type. If SQL Editor is unavailable, use a MySQL-compatible SQL client configured with the cluster's host, port, username, password, and required TLS connection. Run the statements in `migrations/001_create_transactions.sql` in order. If the cluster account cannot create databases, create `farm_management` in the TiDB Cloud console first and then run the table creation statement while connected to that database.
-
-### 4. Download Go dependencies (one time, or after dependencies change)
-
-In VS Code choose **Terminal > New Terminal**. Make sure the terminal is in the project folder, then run:
+Open PowerShell in this project folder. Confirm tools are available:
 
 ```powershell
-go mod download
+node --version
+npm --version
+git --version
 ```
 
-## Start the application (each time)
-
-The backend and frontend run in two separate PowerShell terminals. Leave both terminals open while using the app.
-
-### Terminal 1: Go + Chi backend
-
-From the project folder, run:
+Install the project tooling:
 
 ```powershell
-go run .
+npm install
 ```
 
-The backend reads `.env`, checks the TiDB connection at startup, and listens on `http://localhost:8080`. Keep this terminal open. A successful start prints a message that the Farm Management API is listening. If startup exits with an error, check the database settings and connection before starting the frontend.
+## Local development with D1
 
-### Terminal 2: frontend
+1. Create the local database and apply its migrations:
 
-Open another VS Code terminal with **Terminal > New Terminal**. Make sure it is also in the project folder, then run:
+   ```powershell
+   npx wrangler d1 migrations apply farm-management --local
+   ```
+
+2. Configure `wrangler.jsonc`. The all-zero placeholder `database_id` is sufficient for local development. Cloudflare account credentials are not needed for the local database.
+
+3. Start the Worker and frontend together:
+
+   ```powershell
+   npm run dev
+   ```
+
+4. Open the local URL Wrangler prints (normally `http://localhost:8787`). Register a farmer account, then create and manage ledger records. Local development uses local D1 data, separate from the remote Cloudflare database.
+
+Reset local development data by deleting `.wrangler/state` only after you are sure you no longer need that local data, then reapply the migration:
 
 ```powershell
-python -m http.server 8000
+Remove-Item -Recurse -Force .wrangler\state
+npx wrangler d1 migrations apply farm-management --local
 ```
 
-If the `python` command is not recognized, try:
+## Create and configure remote D1
+
+1. Authenticate Wrangler in this folder:
+
+   ```powershell
+   npx wrangler login
+   ```
+
+2. Create the database:
+
+   ```powershell
+   npx wrangler d1 create farm-management
+   ```
+
+3. Copy the `database_id` printed by Wrangler into `wrangler.jsonc`, replacing the all-zero placeholder. Keep the binding name `DB`, database name, and migrations directory as written.
+
+4. Apply the schema remotely:
+
+   ```powershell
+   npx wrangler d1 migrations apply farm-management --remote
+   ```
+
+5. Confirm the migration status:
+
+   ```powershell
+   npx wrangler d1 migrations list farm-management --remote
+   ```
+
+The D1 migration creates farmer, session, and transaction tables. It does not import records from the old MySQL database. Export any MySQL records and plan a separate, farmer-account mapping before importing them.
+
+## Deploy from Windows
+
+After configuring the remote D1 database and applying migrations:
 
 ```powershell
-py -3 -m http.server 8000
+npx wrangler deploy
 ```
 
-Use one of these commands, not both. Keep the terminal open.
+Wrangler prints the deployed URL. Open it over HTTPS, create a farmer account, and verify registration/login and ledger actions.
 
-### Open the app
+## GitHub deployment
 
-In your browser, open:
+1. In Cloudflare, create an API token with permission to deploy Workers and edit the target D1 database. Note your Cloudflare Account ID.
+2. In the GitHub repository, open **Settings â†’ Secrets and variables â†’ Actions** and add repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Set the real D1 `database_id` in the committed `wrangler.jsonc`.
+4. Push to `main`. The included workflow at `.github/workflows/deploy.yml` installs dependencies and deploys the Worker and static assets.
 
-**http://localhost:8000**
+Remote schema changes should be applied deliberately before deployment. From a trusted local terminal, run `npx wrangler d1 migrations apply farm-management --remote`; do not put production database changes behind an unreviewed automatic migration step.
 
-The frontend is served on port 8000 and sends API requests to the backend on port 8080. Opening the HTML file directly from File Explorer will not run the Python web server.
+## Accounts, sessions, and data privacy
 
-## Check the database connection
+- Passwords are salted and hashed with PBKDF2-SHA-256. The Worker never stores plaintext passwords.
+- Login issues a random opaque session cookie marked `HttpOnly`, `Secure`, `SameSite=Strict`, and `Path=/`. The database stores only its SHA-256 hash and expiration.
+- Transaction queries, updates, and deletes always include the authenticated farmer ID. A farmer cannot select or mutate another farmerâ€™s records by changing a record ID.
+- Registration requires a valid email, a 2â€“100 character name, and a password of 12â€“128 characters. Transaction inputs are validated server-side.
+- Existing browser prototype records are not imported automatically. When signed in on the same browser, the dashboard offers an explicit import action if old records are present. The browser copy is retained, and each imported record uses its legacy ID to make retries safe after a partial import.
+- Existing TiDB/MySQL records are not automatically migrated because they have no trustworthy account mapping. Map records to farmer accounts before importing them.
+- Local D1 files and Cloudflare credentials are not frontend storage. Never commit API tokens, passwords, or `.env` secrets.
 
-Open **http://localhost:8080/api/health** in a browser. A successful response is:
+## Project layout
 
-```json
-{"status":"ok"}
-```
+- `worker/index.js` â€” Worker API, password hashing, session handling, validation, and farmer-scoped data access.
+- `migrations/d1/0001_initial.sql` â€” D1 SQLite schema.
+- `wrangler.jsonc` â€” Worker, static assets, and D1 configuration.
+- `public/` â€” deployed static frontend; keep its UI sources aligned with `views/`, `js/`, and `styles.css`.
+- `js/`, `views/`, `styles.css`, `index.html` â€” existing frontend source files.
+- `main.go`, `go.mod`, `go.sum`, `main_test.go`, `migrations/001_create_transactions.sql` â€” retained Go/MySQL implementation during migration.
 
-The backend only starts its HTTP server after its database ping succeeds, so this response confirms that the backend connected to the configured database at startup. It does not confirm that the schema exists; open **http://localhost:8080/api/transactions/** to check the transaction table. A successful response is a JSON list (it can be empty). If that endpoint returns an error, check that the migration ran against the same cluster and that `DB_NAME` is `farm_management`.
+## Troubleshooting
 
-## Stop and restart
-
-- To stop a server, click its terminal and press **Ctrl+C**.
-- Stop both the frontend and backend terminals to close the whole app.
-- To restart, run `go run .` in the backend terminal and `python -m http.server 8000` (or the `py -3` version) in the frontend terminal again. You do not need to rerun the migration each time.
-- If you edit `.env`, stop and restart the backend so it reads the updated values.
-
-## Common problems
-
-| Problem | What to check |
-| --- | --- |
-| `go` is not recognized | Install Go 1.22 or newer, then close and reopen VS Code so Windows refreshes `PATH`. Check with `go version`. |
-| `python` is not recognized | Install Python 3 and enable its PATH option during setup, or use `py -3 -m http.server 8000`. Check with `py -3 --version`. |
-| Backend says `DB_HOST must be set` (or another `DB_* must be set`) | Confirm `.env` is named exactly `.env`, is in the project folder, and has a value for each required setting: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. |
-| Backend says it could not load `.env` | Check that `.env` is saved as plain text in the project folder and that each non-comment line uses `NAME=value` format. |
-| `MySQL connection failed` or connection timeout | Check the host and port against TiDB Cloud's **Connect** details, verify your network/IP is allowed by the cluster, check internet access and cluster status, and make sure `DB_TLS=true`. |
-| Authentication or access denied error | Re-enter the TiDB username and password in `.env` carefully. Use the database credentials from the cluster connection details, not your TiDB Cloud website login. Restart the backend after changing `.env`. |
-| `mysql_native_password` authentication error | The Go connection is configured to allow this MySQL authentication method. If the error continues, confirm the credentials and authentication method in TiDB Cloud's connection details, then restart the backend. |
-| API health works but transactions return an error | Run `migrations/001_create_transactions.sql` against the same cluster and confirm `.env` has `DB_NAME=farm_management`. |
-| `listen tcp :8080` or `:8000` says address already in use | Another process is using that port. Stop the earlier app/server terminal with Ctrl+C, then start it again. |
-| Browser page does not load | Confirm the Python server terminal is still running, then open exactly `http://localhost:8000`. |
-| Page opens but reports the API is offline | Confirm the Go backend terminal is still running and `http://localhost:8080/api/health` returns `{"status":"ok"}`. |
-
-## Project files
-
-- `main.go` — Go + Chi API and database connection.
-- `go.mod` and `go.sum` — Go dependency information.
-- `.env.example` — environment settings example; use the safe template above to create your private `.env` file.
-- `migrations/001_create_transactions.sql` — database and table setup.
-- `index.html`, `views/`, `styles.css`, and `js/` — frontend files.
+- **`npm` or `node` is not recognized:** install Node.js 20+, reopen PowerShell, then check `node --version`.
+- **Local API returns a D1/table error:** run `npx wrangler d1 migrations apply farm-management --local` and restart `npm run dev`.
+- **Remote D1 says database not found:** check that the database ID in `wrangler.jsonc` matches the database created in the same Cloudflare account.
+- **Remote API returns a database/table error:** apply remote migrations using the command above and confirm Wrangler is logged in to the intended account.
+- **Ledger says to sign in:** open the home page, sign in, and return to the ledger. The session cookie is scoped to the site.
+- **Cloudflare deploy fails in GitHub:** check the two repository secrets, API token permissions, `database_id`, and workflow run logs.
