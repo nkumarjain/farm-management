@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38">
+  <title>खाते | Farm Management</title><link rel="stylesheet" href="../styles.css">
+  <script defer src="../js/accounts.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner"><a class="back-link" href="dashboard.html" aria-label="डैशबोर्ड पर वापस जाएँ">←</a><div><p class="eyebrow">आपका फ़ार्म · हिसाब-किताब</p><h1>खातों की सूची</h1><p class="header-caption">खाते, ग्राहक-विक्रेता पार्टियों से अलग रखे जाते हैं</p></div></div></header>
+  <main>
+    <section class="panel ledger-page" aria-labelledby="accountFormTitle">
+      <div class="section-heading"><div><p class="eyebrow">चार्ट ऑफ़ अकाउंट्स</p><h2 id="accountFormTitle">अपना खाता जोड़ें</h2><p class="note">मौजूदा खाते आपके फ़ार्म के लिए पहले से तैयार हैं।</p></div></div>
+      <p id="accountStatus" class="status-message" role="status" aria-live="polite">खाते लोड हो रहे हैं…</p>
+      <form id="accountForm"><div class="form-grid">
+        <label>खाता कोड<input id="accountCode" maxlength="30" pattern="[A-Za-z0-9._-]+" required></label>
+        <label>खाते का नाम<input id="accountName" maxlength="120" required></label>
+        <label>खाते का प्रकार<select id="accountType" required><option value="ASSET">संपत्ति</option><option value="LIABILITY">देयता</option><option value="EQUITY">पूँजी</option><option value="INCOME">आमदनी</option><option value="EXPENSE">खर्च</option></select></label>
+        <div class="form-actions"><button type="submit">खाता सेव करें</button></div>
+      </div></form>
+    </section>
+    <section class="panel" aria-labelledby="accountListTitle"><div class="section-heading"><div><p class="eyebrow">आपके फ़ार्म के खाते</p><h2 id="accountListTitle">चार्ट ऑफ़ अकाउंट्स</h2></div><label>प्रकार से छाँटें<select id="accountFilter"><option value="">सभी खाते</option><option value="ASSET">संपत्ति</option><option value="LIABILITY">देयता</option><option value="EQUITY">पूँजी</option><option value="INCOME">आमदनी</option><option value="EXPENSE">खर्च</option></select></label></div>
+      <div class="table-wrap"><table><thead><tr><th>कोड</th><th>खाते का नाम</th><th>प्रकार</th><th>खाता श्रेणी</th></tr></thead><tbody id="accountRows"></tbody></table><p id="accountEmpty" class="empty" hidden>इस प्रकार का कोई खाता नहीं है।</p></div>
+    </section>
+    <footer><span><a href="dashboard.html">← डैशबोर्ड पर जाएँ</a></span></footer>
+  </main>
+</body>
+</html>

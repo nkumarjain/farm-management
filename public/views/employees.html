@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38">
+  <title>कर्मचारी | Farm Management</title><link rel="stylesheet" href="../styles.css">
+  <script defer src="../js/employees.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner"><a class="back-link" href="dashboard.html" aria-label="डैशबोर्ड पर वापस जाएँ">←</a><div><p class="eyebrow">आपका फ़ार्म · हिसाब-किताब</p><h1>कर्मचारी</h1><p class="header-caption">कर्मचारी की भूमिका और काम की अनुमति तय करें</p></div></div></header>
+  <main>
+    <section class="panel ledger-page" aria-labelledby="employeeFormTitle">
+      <div class="section-heading"><div><p class="eyebrow">कर्मचारी सूची</p><h2 id="employeeFormTitle">नया कर्मचारी जोड़ें</h2><p class="note">लॉगिन देना चाहें तो ईमेल और कम से कम 12 अक्षर का पासवर्ड भरें।</p></div></div>
+      <p id="employeeStatus" class="status-message" role="status" aria-live="polite">कर्मचारी लोड हो रहे हैं…</p>
+      <form id="employeeForm"><input id="employeeId" type="hidden"><div class="form-grid">
+        <label>नाम<input id="employeeName" maxlength="120" required></label>
+        <label>मोबाइल नंबर<input id="employeeMobile" type="tel" maxlength="30"></label>
+        <label>भूमिका<select id="employeeRole" required><option value="MANAGER">मैनेजर</option><option value="DATA_ENTRY_OPERATOR">डेटा एंट्री ऑपरेटर</option><option value="VIEWER">केवल देखने वाला</option></select></label>
+        <label>जुड़ने की तारीख<input id="employeeJoined" type="date" required></label>
+        <label>लॉगिन ईमेल (वैकल्पिक)<input id="employeeEmail" type="email" maxlength="254" autocomplete="off"></label>
+        <label>लॉगिन पासवर्ड (वैकल्पिक)<input id="employeePassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
+        <label>स्थिति<select id="employeeState"><option value="ACTIVE">सक्रिय</option><option value="INACTIVE">निष्क्रिय</option></select></label>
+        <label id="disableLoginLabel" hidden><span><input id="disableEmployeeLogin" type="checkbox"> लॉगिन बंद करें</span></label>
+        <div class="form-actions"><button id="saveEmployee" type="submit">कर्मचारी सेव करें</button><button id="cancelEmployeeEdit" class="secondary" type="button" hidden>रद्द करें</button></div>
+      </div></form>
+    </section>
+    <section class="panel" aria-labelledby="employeeListTitle"><div class="section-heading"><div><p class="eyebrow">आपके कर्मचारी</p><h2 id="employeeListTitle">कर्मचारी सूची</h2></div></div>
+      <div class="table-wrap"><table><thead><tr><th>आईडी</th><th>नाम</th><th>मोबाइल</th><th>भूमिका</th><th>लॉगिन</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="employeeRows"></tbody></table><p id="employeeEmpty" class="empty" hidden>अभी कोई कर्मचारी नहीं जोड़ा गया है।</p></div>
+    </section>
+    <section id="permissionPanel" class="panel" aria-labelledby="permissionTitle" hidden><div class="section-heading"><div><p class="eyebrow">मालिक की अनुमति</p><h2 id="permissionTitle">कर्मचारी की अनुमतियाँ</h2><p id="permissionEmployeeName" class="note"></p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>काम</th><th>देखें</th><th>बनाएँ</th><th>बदलें</th><th>मंज़ूर करें</th><th>हटाएँ</th></tr></thead><tbody id="permissionRows"></tbody></table></div>
+      <div class="form-actions"><button id="savePermissions" type="button">अनुमतियाँ सेव करें</button><button id="cancelPermissions" type="button" class="secondary">बंद करें</button></div>
+    </section>
+    <footer><span><a href="dashboard.html">← डैशबोर्ड पर जाएँ</a></span></footer>
+  </main>
+</body>
+</html>

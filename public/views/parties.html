@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38">
+  <title>पार्टी | Farm Management</title><link rel="stylesheet" href="../styles.css">
+  <script defer src="../js/parties.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner"><a class="back-link" href="dashboard.html" aria-label="डैशबोर्ड पर वापस जाएँ">←</a><div><p class="eyebrow">आपका फ़ार्म · हिसाब-किताब</p><h1>ग्राहक और विक्रेता</h1><p class="header-caption">एक ही पार्टी को ग्राहक और विक्रेता, दोनों रूप में जोड़ें</p></div></div></header>
+  <main>
+    <section class="panel ledger-page" aria-labelledby="partyFormTitle">
+      <div class="section-heading"><div><p class="eyebrow">पार्टी मास्टर</p><h2 id="partyFormTitle">नई पार्टी जोड़ें</h2><p class="note">पार्टी का प्रकार खरीद और बिक्री में उपयोग तय करता है।</p></div></div>
+      <p id="partyStatus" class="status-message" role="status" aria-live="polite">रिकॉर्ड लोड हो रहे हैं…</p>
+      <form id="partyForm"><input id="partyId" type="hidden"><div class="form-grid">
+        <label>नाम<input id="partyName" maxlength="160" autocomplete="organization" required></label>
+        <label>मोबाइल नंबर<input id="partyMobile" type="tel" maxlength="30" autocomplete="tel"></label>
+        <label>पार्टी का प्रकार<select id="partyType" required><option value="CUSTOMER">ग्राहक</option><option value="VENDOR">विक्रेता</option><option value="BOTH">ग्राहक और विक्रेता, दोनों</option></select></label>
+        <label>स्थिति<select id="partyState"><option value="ACTIVE">सक्रिय</option><option value="INACTIVE">निष्क्रिय</option></select></label>
+        <label class="wide">पता<textarea id="partyAddress" maxlength="500" rows="2"></textarea></label>
+        <div class="form-actions"><button id="saveParty" type="submit">पार्टी सेव करें</button><button id="cancelPartyEdit" class="secondary" type="button" hidden>बदलाव रद्द करें</button></div>
+      </div></form>
+    </section>
+    <section class="panel" aria-labelledby="partyListTitle"><div class="section-heading"><div><p class="eyebrow">आपकी सूची</p><h2 id="partyListTitle">पार्टियाँ</h2></div><label>सूची छाँटें<select id="partyFilter"><option value="">सभी</option><option value="CUSTOMER">ग्राहक</option><option value="VENDOR">विक्रेता</option></select></label></div>
+      <div class="table-wrap"><table><thead><tr><th>कोड</th><th>नाम</th><th>मोबाइल</th><th>प्रकार</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="partyRows"></tbody></table><p id="partyEmpty" class="empty" hidden>अभी कोई पार्टी नहीं जोड़ी गई है। ऊपर से पहली पार्टी जोड़ें।</p></div>
+    </section>
+    <footer><span><a href="dashboard.html">← डैशबोर्ड पर जाएँ</a></span></footer>
+  </main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿# Farm Management â€” Project Guide
+# Farm Management — Project Guide
 
 ## 1. Our Mission
 
@@ -26,10 +26,12 @@ Our first pilot farm is **Annapurna Prakritik Krishi Kendra**, Madhya Pradesh. T
 - `index.html` is a small document shell that displays `views/dashboard.html`.
 - `views/dashboard.html` contains the home dashboard and navigation.
 - `views/ledger.html` contains the income and expense form, record list, filters, and CSV export.
+- `public/views/parties.html`, `accounts.html`, and `crops.html` provide farmer-facing master-data screens for shared parties, chart of accounts, and crops/departments.
+- `public/views/employees.html` provides employee management, optional login setup, and per-module permission controls.
 - `styles.css` contains the responsive presentation.
 - `js/app.js` connects the form and page interactions.
 - `js/ledger.js` contains calculations, filtering, and CSV formatting.
-- `worker/index.js` provides the authenticated Cloudflare Worker API; `migrations/d1/` defines the D1 schema; `public/` contains the deployed static assets.
+- `worker/index.js` provides the authenticated Cloudflare Worker API, including farmer-scoped parties and accounts endpoints; `migrations/d1/` defines the D1 schema; `public/` contains the deployed static assets.
 - `js/records.js` only reads the old `farm-management-ledger-v1` browser records when a signed-in farmer explicitly imports them. The permanent transaction store is D1.
 
 The ledger rules should not read from the DOM or local storage. When replacing browser storage with a server or database, replace the persistence adapter while keeping record fields and ledger rules stable. Classic JavaScript files are used so the dashboard can be opened from `index.html` without a local web server.
@@ -76,26 +78,80 @@ Browser storage is not used as the permanent database. Old prototype records can
 
 ## 5. Current Status
 
+- Production deployment completed on 2026-12-07 after checking the remote D1 state, exporting a pre-migration SQL backup to the OS Temp folder, and confirming the remote farmer, transaction, and session counts were zero. Applied D1 migrations `0002`–`0009`; Wrangler then reported no migrations pending. Deployed Worker version `97644a03-4682-4741-a2ce-caa9468f5fa6`. Read-only checks returned HTTP 200 for `/api/health`, `/`, dashboard, vouchers, settlements, and reports. No production test farmer or transaction was created.
+- Current accounting work now includes Purchase/Sales vouchers, Payment/Receipt settlements, paise DR/CR postings, immutable invoice allocation history, allocation releases on settlement reversal, farmer-scoped reports and party ledgers, and linked cancellation/reversal for posted vouchers. See dated implementation notes in sections 8–10 for tested coverage and remaining limits.
+- Local disposable-D1 verification currently passes for reversing a partially allocated payment and a receipt allocated across two sales invoices; each reversal restored the invoice balances, and the invoices could then be reversed. Reversal retry returned the existing reversal, and Trial Balance totals matched. The latest migration is `0009_allocation_reversals.sql`; do not apply it to production without first verifying the remote migration state and an approved backup/rollout plan.
+- Remaining work includes opening balances, draft editing, UI visual/mobile checks, additional reversal edge cases, the full security/audit acceptance suite, and production migration verification. Do not deploy automatically or describe the accounting system as production-ready.
+
+- The local D1 database initially had no application tables and migration `0001_initial.sql` was pending. After applying that existing migration locally, API verification passed for farmer registration, transaction insert, repeated list reads, logout/login, and reading the saved transaction again. No remote database was modified.
+- Local farmer-isolation verification passed with two synthetic test farmers: each saw only their own ledger row; cross-farmer transaction read, update, and delete requests returned 404. Local tests also verified shared-party create/filter/reload behavior, invalid type rejection, cross-farmer party isolation, 18 farmer-owned default accounts, and duplicate custom-account rejection.
+- Additive local migrations `0002_party_account_foundation.sql` and `0003_default_accounts_on_registration.sql` create the shared `parties` master and separate `accounts` chart. New farmers receive 18 default accounts. Authenticated `/api/parties` and `/api/accounts` list/create routes are farmer-scoped; party detail read/update is also scoped. No production database was modified.
+- The shared-party screen at `public/views/parties.html` supports create, edit, active/inactive status, and customer/vendor filters. The account screen at `public/views/accounts.html` lists the default accounts in Hindi and allows farmers to add custom accounts.
+- Additive local migration `0004_crops_departments.sql` creates the farmer-scoped crop/department master and a default “सामान्य खेती का खर्च” department. Authenticated `/api/crops` routes support list, create, edit, status, and filtering. The screen at `public/views/crops.html` is linked from the dashboard. Historical free-text crop values were left untouched and were not auto-converted.
+- Additive local migration `0005_employees_permissions.sql` creates farmer-scoped employee records and per-module view/create/edit/approve/delete permissions. Existing farmers get an owner employee and existing sessions are linked to it; new owner registrations are seeded by a trigger. Optional employee login uses the existing PBKDF2 password hashing, and sessions now carry the active employee ID. Owner-managed employee and permission APIs are scoped to the owner’s farmer; data APIs enforce the matching employee permission. Deactivating an employee revokes their sessions.
+- Local employee checks passed for employee login, default role permissions, owner permission changes, API permission enforcement, cross-farmer employee isolation, and inactive-session revocation. The employee screen is available at `public/views/employees.html`.
+- Parties, accounts, and crop/department API checks passed locally, including cross-farmer isolation, invalid-type rejection, duplicate prevention, create/edit/filter behavior, and UTF-8 page delivery. No production database was modified.
+- Transaction entry audit snapshots are not yet attached to transaction records; they will be added with the new voucher tables. Existing transactions remain the legacy income/expense ledger. Purchase, Sales, Payment, Receipt, double-entry posting, and allocation flows are still pending.
+- Production D1 migration status is still unverified because the configured Wrangler token is expired and cannot be refreshed. Do not declare live saving fixed or deploy schema changes until remote status is checked.
+- The accounting design now uses one common farmer-scoped `parties` master (`CUSTOMER`, `VENDOR`, `BOTH`) and keeps receivable and payable ledgers separate. See the approved design and acceptance checks below.
 - The Hindi home dashboard and income/expense ledger remain separate HTML pages with styles, UI behavior, and ledger rules kept in separate files.
 - Existing local prototype records can be explicitly imported from the same browser after sign-in; the old copy is retained. D1 is the permanent transaction store.
 - The ledger supports add, edit, delete, totals, crop/category/date filters, and CSV export.
-- Crop, dairy, partnership, employee, and report dashboard cards remain navigation placeholders; do not describe them as implemented.
+- Crop/department, party, chart-of-accounts, and employee master screens are available. Crop-wise transaction accounting, dairy, partnership, and reports remain unimplemented; do not describe them as complete.
 - The Cloudflare app uses plain HTML, CSS, and JavaScript for its frontend, with Wrangler for local Worker/D1 development. Run `npm install` and `npm run dev` as described in `README.md`.
 - The Go + MySQL backend remains in the repository as a migration fallback until the Worker deployment has been verified.
 - Inspect the actual project files before making changes.
 
 ## 6. Development Roadmap
 
-1. Inspect and document the current project.
-2. Verify farmer registration, login, sessions, and per-farmer transaction isolation on Cloudflare D1.
-3. Verify ledger add, edit, delete, refresh, totals, filters, and CSV export on the Worker deployment.
-4. Implement crop-wise accounts.
-5. Implement dairy customers, daily milk sales, monthly bills, and payments.
-6. Implement partnership accounting.
-7. Implement employee records and reports.
-8. Add backup/export.
-9. Add D1-backed account recovery, backup, and remaining farm modules.
-10. Test with the pilot farm before wider release.
+1. Verify the existing D1 migration state and fix the current ledger save/persistence flow.
+2. Verify farmer registration, login, sessions, and per-farmer data isolation.
+3. Add the accounting foundation with a shared, farmer-scoped `parties` table and a separate chart of `accounts`.
+4. Add employees, roles, crops/departments, and entry audit metadata.
+5. Implement Purchase, Sales, Payment, and Receipt vouchers using shared parties.
+6. Implement balanced DR/CR transaction entries, invoice allocations, and advance balances.
+7. Implement party ledgers, registers, outstanding reports, and financial statements.
+8. Improve the Hindi-first mobile UI, backups, and account recovery.
+9. Verify the complete workflow with isolated test farmers before deployment.
+
+## 6.1 Approved Party and Accounting Design
+
+- Use exactly one `parties` master for a farmer's customers and vendors. Do not add separate `customers` or `vendors` tables.
+- Scope every party row and every party lookup by the authenticated session's `farmer_id`; never accept ownership from a client field.
+- Store `party_type` as `CUSTOMER`, `VENDOR`, or `BOTH`, with active/inactive status. Purchases and payments accept `VENDOR` or `BOTH`; sales and receipts accept `CUSTOMER` or `BOTH`.
+- Keep customer receivables and vendor payables separately identifiable for a `BOTH` party through their respective control accounts and ledger entries. Do not collapse them into one net balance.
+- Keep `accounts` as the chart of accounts, separate from `parties`.
+- Keep `transaction_entries` as `transaction_type` (`DR` or `CR`) plus a positive integer-paise `amount`; do not add debit/credit amount columns.
+- Party detail views should show Purchase History, Sales History, Payment History, Receipt History, Customer Ledger, and Vendor Ledger only where applicable.
+- No vendor/customer tables exist in the inspected D1 migrations today. The party migration is therefore additive. If such tables exist in a target database later, inspect and back them up first; migrate with explicit source-ID mappings and reconciliation. Never auto-merge by name alone.
+
+### Party Acceptance Tests
+
+1. Create two farmers and verify each can create and see only their own parties.
+2. Create a `CUSTOMER`, a `VENDOR`, and a `BOTH` party; reject any other party type.
+3. Verify a purchase and payment accept `VENDOR` and `BOTH`, and reject `CUSTOMER`.
+4. Verify a sale and receipt accept `CUSTOMER` and `BOTH`, and reject `VENDOR`.
+5. Verify a `BOTH` party's customer receivable and vendor payable ledgers remain separate and independently reconcile to their control accounts.
+6. Verify all party detail histories and filters return only records owned by the signed-in farmer.
+7. Attempt cross-farmer party reads and mutations by changing IDs; expect not-found/unauthorized responses and no data disclosure.
+8. If migrating pre-existing vendor/customer data, verify every source row maps to a party or a documented duplicate candidate, with source IDs retained in a mapping and totals reconciled before cutover.
+
+## 9. Reporting and Party Ledger Progress (2026-12-07)
+
+- Added farmer-scoped `GET /api/party-ledger?party_id=&side=CUSTOMER|VENDOR` with date filters. It checks party ownership and role, calculates a running balance against the correct receivable or payable control account, and returns the historical employee name. A BOTH party can open either side independently from `public/views/party-ledger.html`.
+- Added `GET /api/reports` for Purchase, Sales, Payment, Receipt, vendor/customer outstanding, Trial Balance, Profit & Loss by account, Balance Sheet by account, crop profitability, Cash/Bank Book, and Employee Entries. Queries use only posted vouchers and scope to the authenticated farmer. Date, party, crop, and employee-ID filters are supported where relevant; report screen supports CSV download.
+- Added `public/views/reports.html` and `public/js/reports.js`; dashboard links to Reports are hidden when the signed-in employee lacks REPORTS view permission. Party rows now link to their separate ledger screen.
+- Verified on the disposable local D1 Worker that all report endpoints return successfully for a new farmer, all 12 report choices render empty-state data as expected, a BOTH party's customer and vendor ledgers return separate balances, and a test purchase + sale produce a balanced trial balance (DR ₹400 / CR ₹400). Register and outstanding reports returned the expected test rows. Cross-farmer party lookup is checked to return not found. Local syntax checks and `git diff --check` pass.
+- These financial statements are account-ledger summaries. Inventory valuation, formal closing entries, reversal/cancellation workflow, and complete period-close treatment are still pending; do not use these reports as audited statements yet. No production data or schema was changed, and no deployment was run.
+
+## 10. Posted Transaction Reversal Progress (2026-12-07)
+
+- Added additive migration `migrations/d1/0008_transaction_reversals.sql` with reversal-to-original links, uniqueness constraints, and D1 guards that require a posted, exactly balanced inverse before a posted transaction can be marked CANCELLED. Reversal rows preserve links to the original party and crop even if those masters later become inactive.
+- Added authenticated `POST /api/transactions/:id/reverse`. It requires the employee's approve permission, a reason, same-farmer ownership, and an eligible POSTED source. It creates the REVERSAL header and opposite DR/CR rows, then marks the original CANCELLED in one D1 batch. Repeated requests return the existing reversal; original ledger rows are retained.
+- Added cancellation controls to Purchase, Sales, Payment, and Receipt registers for employees with approval permission. Registers retain cancelled rows and show the reversal number; cancelled settlements cannot be selected for later advance allocation.
+- Added additive migration `migrations/d1/0009_allocation_reversals.sql`. It keeps allocation rows immutable and records their release in separate payment/receipt allocation reversal tables, linked to the posted reversal transaction. D1 guards validate farmer, settlement, reversal, and remaining allocation amount.
+- Reversing an allocated Payment or Receipt now writes a balanced REVERSAL plus allocation release rows in the same atomic D1 batch. Reversing a Purchase or Sales invoice is allowed after its linked settlements have been reversed; outstanding invoice queries subtract active allocations and add releases. Original allocation history is retained.
+- Disposable-local-D1 integration check passed for a partial purchase settlement: reversing the payment restored the full invoice balance; reversing that invoice then succeeded; the invoice no longer appeared open; and Trial Balance totals remained equal. Migration `0009` applied successfully to the disposable D1. Syntax and whitespace checks pass. No production migration or deployment was run; the project's `.wrangler` database was not changed.
 
 ## 7. Instructions for Codex
 
@@ -104,3 +160,17 @@ Work directly in the existing project folder. First inspect the code and identif
 Do not rebuild everything unnecessarily. Do not claim a feature works unless it has been implemented and tested. If a decision is unclear, explain the options briefly and recommend the simplest safe solution.
 
 This guide is the persistent project context. Update its Current Status section when significant features are completed.
+
+## 8. Accounting Foundation Progress (2026-12-07)
+
+- Added `migrations/d1/0006_accounting_vouchers.sql` locally. It preserves the former income/expense `transactions` table as `legacy_transactions`, creates canonical voucher headers, positive-paise DR/CR entries, item rows, and payment/receipt allocation tables. Existing ledger rows are imported as balanced posted journal entries; no source rows are deleted.
+- The migration was applied to the local D1 database only. The existing legacy ledger Worker endpoints now read and write `legacy_transactions`, preserving that page's save/list/edit/delete path.
+- Added authenticated `GET /api/vouchers?type=PURCHASE|SALES` and `POST /api/vouchers` for Purchase and Sales. The backend validates farmer ownership, party role, crop, expense account, dates, quantities and paise amounts; it saves the header, item rows and balanced ledger entries as one D1 batch, then posts the voucher. Employee identity is snapshotted from the session.
+- Added `public/views/vouchers.html` and `public/js/vouchers.js` as one responsive Hindi entry/register screen for Purchase and Sales.
+- Added `migrations/d1/0007_settlement_safety.sql`. It copies existing allocation rows into rebuilt allocation tables so later partial allocations can be appended, adds immutable allocation history triggers, and adds transaction/allocation idempotency keys. Wrangler applied migrations 0001–0007 to a disposable D1 under the OS Temp directory. The project's existing `.wrangler` D1 returned `SQLITE_READONLY`; it remains at migration 0006 and was not modified by migration 0007.
+- Added authenticated `GET /api/open-invoices`, `GET/POST /api/settlements`, and `POST /api/settlement-allocations` for vendor Payments and customer Receipts. The writes use paise, derive employee/farmer from the session, accept partial or multiple allocations, allow unallocated advances and later invoice adjustment, and use idempotency keys. Added `public/views/settlements.html` and `public/js/settlements.js`; dashboard links now open these pages.
+- Previous local Worker checks passed for a two-line partial-payment purchase (₹3,000 total, ₹1,000 settled, ₹2,000 payable), a partial-receipt sale (₹2,000 total, ₹1,200 received, ₹800 receivable), register reads, and rejecting a vendor as a Sales party. The posting trigger enforces equal positive DR and CR totals.
+- The local Worker served the new voucher page as `text/html; charset=utf-8` with its UTF-8 Hindi text intact. JavaScript syntax and `git diff --check` pass.
+- Disposable-D1 Worker integration checks passed for payment against multiple invoices, repeated partial payment to one invoice, advance payment adjusted to a later invoice, receipt against multiple invoices, repeated partial receipt, duplicate voucher/adjustment replay, customer/vendor type enforcement, a second farmer's isolated invoice query, and payment-record persistence after logout/login. A read-only SQL audit found zero unbalanced posted transactions; `PRAGMA foreign_key_check` found no violations. Both Hindi voucher screens were served as UTF-8 HTML.
+- Still pending: browser-driven/mobile visual checks, invoice/party ledgers, reports, cancellation/reversal, refresh/logout/login persistence checks, and the full security/audit acceptance suite. The new settlement APIs require migration 0007, so do not use them against the existing `.wrangler` D1 until that migration can be applied. Do not call accounting complete yet.
+- All changes and tests in this progress section are local. No remote migration or deployment was run. Production migration status remains unverified because the configured Wrangler token is expired.

@@ -1,8 +1,8 @@
-﻿# Farm Management
+# Farm Management
 
 Farm Management is a Hindi-first farm ledger hosted on Cloudflare Workers. The Worker handles the API, D1 stores farmer accounts and transactions, and Workers Static Assets serves the frontend from `public/`. The existing Go/MySQL implementation remains in the repository as a fallback while the Cloudflare version is introduced.
 
-Implemented screens and actions include farmer registration/login, income and expense entries, edit/delete, totals, date/category/crop filters, and CSV export. The dashboardâ€™s crop and reports links currently point to the ledger; dairy, partnership, and employee cards remain roadmap placeholders.
+Implemented screens and actions include farmer registration/login, income and expense entries, edit/delete, totals, date/category/crop filters, and CSV export. The dashboard’s crop and reports links currently point to the ledger; dairy, partnership, and employee cards remain roadmap placeholders.
 
 ## Requirements on Windows
 
@@ -14,9 +14,9 @@ Implemented screens and actions include farmer registration/login, income and ex
 Open PowerShell in this project folder. Confirm tools are available:
 
 ```powershell
-node --version
+`node --version
 npm --version
-git --version
+git --version`
 ```
 
 Install the project tooling:
@@ -93,7 +93,7 @@ Wrangler prints the deployed URL. Open it over HTTPS, create a farmer account, a
 ## GitHub deployment
 
 1. In Cloudflare, create an API token with permission to deploy Workers and edit the target D1 database. Note your Cloudflare Account ID.
-2. In the GitHub repository, open **Settings â†’ Secrets and variables â†’ Actions** and add repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 3. Set the real D1 `database_id` in the committed `wrangler.jsonc`.
 4. Push to `main`. The included workflow at `.github/workflows/deploy.yml` installs dependencies and deploys the Worker and static assets.
 
@@ -103,20 +103,20 @@ Remote schema changes should be applied deliberately before deployment. From a t
 
 - Passwords are salted and hashed with PBKDF2-SHA-256. The Worker never stores plaintext passwords.
 - Login issues a random opaque session cookie marked `HttpOnly`, `Secure`, `SameSite=Strict`, and `Path=/`. The database stores only its SHA-256 hash and expiration.
-- Transaction queries, updates, and deletes always include the authenticated farmer ID. A farmer cannot select or mutate another farmerâ€™s records by changing a record ID.
-- Registration requires a valid email, a 2â€“100 character name, and a password of 12â€“128 characters. Transaction inputs are validated server-side.
+- Transaction queries, updates, and deletes always include the authenticated farmer ID. A farmer cannot select or mutate another farmer’s records by changing a record ID.
+- Registration requires a valid email, a 2–100 character name, and a password of 12–128 characters. Transaction inputs are validated server-side.
 - Existing browser prototype records are not imported automatically. When signed in on the same browser, the dashboard offers an explicit import action if old records are present. The browser copy is retained, and each imported record uses its legacy ID to make retries safe after a partial import.
 - Existing TiDB/MySQL records are not automatically migrated because they have no trustworthy account mapping. Map records to farmer accounts before importing them.
 - Local D1 files and Cloudflare credentials are not frontend storage. Never commit API tokens, passwords, or `.env` secrets.
 
 ## Project layout
 
-- `worker/index.js` â€” Worker API, password hashing, session handling, validation, and farmer-scoped data access.
-- `migrations/d1/0001_initial.sql` â€” D1 SQLite schema.
-- `wrangler.jsonc` â€” Worker, static assets, and D1 configuration.
-- `public/` â€” deployed static frontend; keep its UI sources aligned with `views/`, `js/`, and `styles.css`.
-- `js/`, `views/`, `styles.css`, `index.html` â€” existing frontend source files.
-- `main.go`, `go.mod`, `go.sum`, `main_test.go`, `migrations/001_create_transactions.sql` â€” retained Go/MySQL implementation during migration.
+- `worker/index.js` — Worker API, password hashing, session handling, validation, and farmer-scoped data access.
+- `migrations/d1/0001_initial.sql` — D1 SQLite schema.
+- `wrangler.jsonc` — Worker, static assets, and D1 configuration.
+- `public/` — deployed static frontend; keep its UI sources aligned with `views/`, `js/`, and `styles.css`.
+- `js/`, `views/`, `styles.css`, `index.html` — existing frontend source files.
+- `main.go`, `go.mod`, `go.sum`, `main_test.go`, `migrations/001_create_transactions.sql` — retained Go/MySQL implementation during migration.
 
 ## Troubleshooting
 

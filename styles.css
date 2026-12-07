@@ -1,6 +1,6 @@
 :root { color-scheme: light; --green:#245b38; --ink:#26352a; --muted:#657168; --paper:#f3f6f1; --line:#e2e9e1; }
 * { box-sizing:border-box; }
-body { margin:0; font:16px/1.5 Arial,sans-serif; background:var(--paper); color:var(--ink); }
+body { margin:0; font:16px/1.5 "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; background:var(--paper); color:var(--ink); }
 header { background:var(--green); color:white; padding:22px max(18px,calc((100vw - 1080px)/2)); }
 header h1 { margin:0 0 4px; font-size:clamp(1.4rem,4vw,2rem); } header p { margin:0; color:#e0eee2; }
 main { width:min(1080px,100%); margin:auto; padding:20px; }
