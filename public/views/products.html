@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38"><title>उत्पाद और इकाइयाँ | Farm Management</title><link rel="stylesheet" href="../styles.css"><script defer src="../js/products.js"></script><script defer src="../js/app-shell.js"></script></head>
+<body>
+  <header class="site-header"><div class="header-inner"><div><p class="eyebrow">आपका फ़ार्म · सामान सूची</p><h1>उत्पाद और इकाइयाँ</h1><p class="header-caption">रोज़ इस्तेमाल होने वाले सामान और उनकी इकाइयाँ एक बार जोड़ें।</p></div></div></header>
+  <main>
+    <p id="productStatus" class="status-message" role="status" aria-live="polite">सूची लोड हो रही है…</p>
+    <section class="panel" aria-labelledby="productFormTitle"><div class="section-heading"><div><p class="eyebrow">उत्पाद सूची</p><h2 id="productFormTitle">नया उत्पाद जोड़ें</h2></div></div>
+      <form id="productForm"><input id="productId" type="hidden"><div class="form-grid">
+        <label>उत्पाद का नाम<input id="productName" maxlength="120" required placeholder="जैसे टमाटर, दूध, गेहूँ"></label>
+        <label>श्रेणी<select id="productCategory" required><option value="MILK">दूध</option><option value="VEGETABLE">सब्ज़ी</option><option value="FRUIT">फल</option><option value="GRAIN">अनाज</option><option value="FLOWER">फूल</option><option value="OTHER">अन्य</option></select></label>
+        <label>डिफ़ॉल्ट इकाई<select id="productUnit" required></select></label>
+        <label>खरीद का भाव (₹)<input id="purchaseRate" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
+        <label>बिक्री का भाव (₹)<input id="sellingRate" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
+        <label>स्थिति<select id="productState"><option value="ACTIVE">सक्रिय</option><option value="INACTIVE">निष्क्रिय</option></select></label>
+        <div class="form-actions"><button id="saveProduct" type="submit">उत्पाद सेव करें</button><button id="cancelProductEdit" class="secondary" type="button" hidden>रद्द करें</button></div>
+      </div></form>
+      <div class="table-wrap product-table-wrap"><table class="product-list"><thead><tr><th>उत्पाद</th><th>श्रेणी</th><th>इकाई</th><th>खरीद भाव</th><th>बिक्री भाव</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="productRows"></tbody></table><p id="productEmpty" class="empty" hidden>अभी कोई उत्पाद नहीं है। नया उत्पाद ऊपर जोड़ें।</p></div>
+    </section>
+    <section class="panel" aria-labelledby="unitFormTitle"><div class="section-heading"><div><p class="eyebrow">इकाई सूची</p><h2 id="unitFormTitle">अपनी इकाई जोड़ें</h2><p class="note">तैयार इकाइयाँ पहले से उपलब्ध हैं। कस्टम इकाई का गुणक उसी प्रकार की आधार इकाई से जुड़ा होता है।</p></div></div>
+      <form id="unitForm"><input id="unitId" type="hidden"><div class="form-grid">
+        <label>इकाई का नाम<input id="unitName" maxlength="60" required placeholder="जैसे टोकरा"></label>
+        <label>छोटा नाम<input id="unitSymbol" maxlength="16" required placeholder="जैसे टोकरा"></label>
+        <label>माप का प्रकार<select id="unitKind" required><option value="MASS">वज़न</option><option value="VOLUME">तरल मात्रा</option><option value="COUNT">गिनती</option><option value="PACKAGE">पैक / बोरी</option><option value="CUSTOM">अन्य</option></select></label>
+        <label>गुणक का अंश<input id="unitNumerator" type="number" min="1" step="1" value="1" required></label>
+        <label>गुणक का हर<input id="unitDenominator" type="number" min="1" step="1" value="1" required></label>
+        <label>स्थिति<select id="unitState"><option value="ACTIVE">सक्रिय</option><option value="INACTIVE">निष्क्रिय</option></select></label>
+        <p class="note wide">उदाहरण: 1 किलो = 1000 ग्राम, इसलिए अंश 1000 और हर 1 रखें। अलग माप प्रकारों की मात्रा रिपोर्ट में नहीं जोड़ी जाती।</p>
+        <div class="form-actions"><button id="saveUnit" type="submit">इकाई सेव करें</button><button id="cancelUnitEdit" class="secondary" type="button" hidden>रद्द करें</button></div>
+      </div></form>
+      <div class="table-wrap product-table-wrap"><table class="unit-list"><thead><tr><th>इकाई</th><th>प्रकार</th><th>गुणक</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="unitRows"></tbody></table></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="hi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38"><title>Attendance | Farm Management</title><link rel="stylesheet" href="../styles.css"><script defer src="../js/attendance.js"></script><script defer src="../js/app-shell.js"></script></head>
+<body>
+  <header class="site-header"><div class="header-inner"><div><p class="eyebrow">DAILY ROUTINE</p><h1>हाजिरी (Attendance)</h1><p class="header-caption">कामगारों की हाजिरी और आज की मजदूरी लिखें</p></div></div></header>
+  <main class="attendance-page">
+    <section class="panel attendance-entry-panel"><div class="milk-page-intro"><div><p class="eyebrow">आज की हाजिरी</p><h2>कामगार चुनें और हाजिरी लगाएँ</h2></div><label class="milk-date-field">तारीख<input id="attendanceDate" type="date" required></label></div>
+      <p id="attendanceStatus" class="status-message" role="status" aria-live="polite">कामगार लोड हो रहे हैं…</p>
+      <div id="attendanceWorkers" class="attendance-workers"></div>
+      <div class="milk-save-bar"><span><small>आज की अनुमानित मजदूरी</small><strong id="attendanceTotal">₹0.00</strong></span><button id="saveAttendance" type="button">हाजिरी सेव करें</button></div>
+    </section>
+    <section class="panel attendance-week-panel"><div class="section-heading"><div><p class="eyebrow">साप्ताहिक हिसाब</p><h2>काम और मजदूरी का सार</h2></div></div>
+      <div class="milk-filters"><label>से<input id="wageFrom" type="date"></label><label>तक<input id="wageTo" type="date"></label><button id="loadWages" type="button" class="secondary">सार देखें</button><button id="postWageSheet" type="button">मजदूरी का हिसाब पक्का करें</button></div>
+      <p class="note">हिसाब पक्का करने पर मजदूरी देय खाते में जुड़ेगी। कर्मचारी को भुगतान करने पर वही बकाया कम होगा; खर्च दोबारा नहीं जुड़ेगा।</p>
+      <div id="wageSummary" class="wage-summary"></div><p id="wageEmpty" class="empty" hidden>इस अवधि में हाजिरी दर्ज नहीं है।</p>
+    </section>
+    <section class="panel attendance-payment-panel"><div class="section-heading"><div><p class="eyebrow">मजदूरी देना</p><h2>कर्मचारी को भुगतान करें</h2></div></div>
+      <div class="milk-filters"><label>कर्मचारी<select id="wageEmployee" required></select></label><label>रकम (₹)<input id="wagePaymentAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label><label>तारीख<input id="wagePaymentDate" type="date" required></label><label>तरीका<select id="wagePaymentMode"><option value="CASH">नकद</option><option value="UPI">UPI</option><option value="BANK_TRANSFER">बैंक</option><option value="CHEQUE">चेक</option><option value="OTHER">अन्य</option></select></label><label>खाता<select id="wagePaymentAccount" required></select></label><button id="saveWagePayment" type="button">भुगतान सेव करें</button></div>
+      <p id="wagePaymentStatus" class="status-message" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

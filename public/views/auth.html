@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f8f1">
+  <title>Login | Farm Management</title>
+  <link rel="stylesheet" href="/auth.css">
+  <script defer src="/js/auth-page.js"></script>
+</head>
+<body>
+  <main class="auth-shell">
+    <a class="auth-brand" href="/" aria-label="Farm Management home"><span aria-hidden="true">🌱</span> Farm Management</a>
+    <section class="auth-card" aria-labelledby="authTitle">
+      <p class="auth-tagline">खेती का हिसाब, अब आसान</p>
+      <h1 id="authTitle">Login</h1>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite" hidden></p>
+
+      <form id="loginForm" class="auth-form" hidden>
+        <label>Email address<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
+        <button type="submit">Login</button>
+        <p class="auth-switch">नया खाता बनाना है? <a href="/views/auth.html?mode=register">Create Account</a></p>
+      </form>
+
+      <form id="registerForm" class="auth-form" hidden>
+        <label>आपका नाम<input name="name" type="text" minlength="2" maxlength="100" autocomplete="name" required></label>
+        <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>Password <span>(कम से कम 12 अक्षर)</span><input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <button type="submit">Create Account</button>
+        <p class="auth-switch">पहले से खाता है? <a href="/views/auth.html?mode=login">Login</a></p>
+      </form>
+    </section>
+    <a class="home-link" href="/">← Home</a>
+  </main>
+</body>
+</html>

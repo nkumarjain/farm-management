@@ -1,7 +1,7 @@
 const byId = id => document.getElementById(id);
 const form = byId('employeeForm'), rows = byId('employeeRows'), status = byId('employeeStatus');
-const modules = ['PURCHASE','SALES','PAYMENT','RECEIPT','PARTIES','EMPLOYEES','REPORTS','ACCOUNTS','CROPS','SETTINGS'];
-const moduleName = { PURCHASE:'खरीद', SALES:'बिक्री', PAYMENT:'भुगतान', RECEIPT:'प्राप्ति', PARTIES:'पार्टियाँ', EMPLOYEES:'कर्मचारी', REPORTS:'रिपोर्ट', ACCOUNTS:'खाते', CROPS:'फसल और विभाग', SETTINGS:'सेटिंग' };
+const modules = ['PURCHASE','SALES','PAYMENT','RECEIPT','PARTIES','EMPLOYEES','ATTENDANCE','REPORTS','ACCOUNTS','CROPS','SETTINGS'];
+const moduleName = { PURCHASE:'खरीद', SALES:'बिक्री', PAYMENT:'भुगतान', RECEIPT:'प्राप्ति', PARTIES:'पार्टियाँ', EMPLOYEES:'कर्मचारी', ATTENDANCE:'हाजिरी', REPORTS:'रिपोर्ट', ACCOUNTS:'खाते', CROPS:'फसल और विभाग', SETTINGS:'सेटिंग' };
 const roleName = { OWNER_ADMIN:'मालिक / एडमिन', MANAGER:'मैनेजर', DATA_ENTRY_OPERATOR:'डेटा एंट्री ऑपरेटर', VIEWER:'केवल देखने वाला' };
 let employees = [], permissionEmployeeId = null;
 async function request(url, options = {}) {
@@ -33,20 +33,20 @@ async function refresh() {
   catch(error) { employees=[]; render(); setStatus(error.message==='Please sign in'?'कर्मचारी देखने के लिए पहले डैशबोर्ड से साइन इन करें।':`कर्मचारी लोड नहीं हुए। ${error.message}`,'error'); }
 }
 function resetForm() {
-  form.reset(); byId('employeeId').value=''; byId('employeeJoined').value=today(); byId('employeeRole').value='DATA_ENTRY_OPERATOR'; byId('employeeState').value='ACTIVE';
+  form.reset(); byId('employeeId').value=''; byId('employeeJoined').value=today(); byId('employeeRole').value='DATA_ENTRY_OPERATOR'; byId('employeeState').value='ACTIVE'; byId('employeeDailyWage').value='0';
   byId('employeeFormTitle').textContent='नया कर्मचारी जोड़ें'; byId('saveEmployee').textContent='कर्मचारी सेव करें'; byId('cancelEmployeeEdit').hidden=true;
   byId('disableLoginLabel').hidden=true; byId('disableEmployeeLogin').checked=false;
 }
 function editEmployee(employee) {
   byId('employeeId').value=employee.id; byId('employeeName').value=employee.name; byId('employeeMobile').value=employee.mobile;
-  byId('employeeRole').value=employee.role; byId('employeeJoined').value=employee.joined_on; byId('employeeState').value=employee.status;
+  byId('employeeRole').value=employee.role; byId('employeeJoined').value=employee.joined_on; byId('employeeState').value=employee.status; byId('employeeDailyWage').value=(Number(employee.daily_wage_rate_paise||0)/100).toFixed(2);
   byId('employeeEmail').value=employee.login_email||''; byId('employeePassword').value=''; byId('employeeFormTitle').textContent='कर्मचारी की जानकारी बदलें';
   byId('saveEmployee').textContent='बदलाव सेव करें'; byId('cancelEmployeeEdit').hidden=false; byId('disableLoginLabel').hidden=!employee.login_email;
   form.scrollIntoView({behavior:'smooth',block:'center'});
 }
 form.addEventListener('submit',async event=>{
   event.preventDefault(); const id=byId('employeeId').value;
-  const body={name:byId('employeeName').value.trim(),mobile:byId('employeeMobile').value.trim(),role:byId('employeeRole').value,joined_on:byId('employeeJoined').value,status:byId('employeeState').value};
+  const body={name:byId('employeeName').value.trim(),mobile:byId('employeeMobile').value.trim(),role:byId('employeeRole').value,joined_on:byId('employeeJoined').value,status:byId('employeeState').value,daily_wage_rate:Number(byId('employeeDailyWage').value||0)};
   const loginEmail=byId('employeeEmail').value.trim(),password=byId('employeePassword').value;
   if(byId('disableEmployeeLogin').checked){body.login_email='';body.password='';}
   else if(password||(!id&&loginEmail)){body.login_email=loginEmail;body.password=password;}

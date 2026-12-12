@@ -14,6 +14,7 @@
       <form id="partyForm"><input id="partyId" type="hidden"><div class="form-grid">
         <label>नाम<input id="partyName" maxlength="160" autocomplete="organization" required></label>
         <label>मोबाइल नंबर<input id="partyMobile" type="tel" maxlength="30" autocomplete="tel"></label>
+        <label>Milk rate (₹ / L)<input id="partyMilkRate" type="number" min="0" max="100000" step="0.01" value="0" inputmode="decimal"></label>
         <label>पार्टी का प्रकार<select id="partyType" required><option value="CUSTOMER">ग्राहक</option><option value="VENDOR">विक्रेता</option><option value="BOTH">ग्राहक और विक्रेता, दोनों</option></select></label>
         <label>स्थिति<select id="partyState"><option value="ACTIVE">सक्रिय</option><option value="INACTIVE">निष्क्रिय</option></select></label>
         <label class="wide">पता<textarea id="partyAddress" maxlength="500" rows="2"></textarea></label>
@@ -25,5 +26,5 @@
     </section>
     <footer><span><a href="dashboard.html">← डैशबोर्ड पर जाएँ</a></span></footer>
   </main>
-</body>
+<script defer src="../js/app-shell.js"></script></body>
 </html>

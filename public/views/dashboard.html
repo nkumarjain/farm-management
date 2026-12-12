@@ -1,9 +1,32 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38"><title>Farm Management | Annapurna Prakritik Krishi Kendra</title><link rel="stylesheet" href="../styles.css"></head>
-<body><header class="site-header"><div class="header-inner"><div class="brand-mark" aria-hidden="true">🌱</div><div><p class="eyebrow">ANNAPURNA PRAKRITIK KRISHI KENDRA</p><h1>आपका फ़ार्म</h1><p class="header-caption">खेती का हिसाब, आसान तरीके से</p></div></div></header>
-<main><section class="welcome"><div><p class="eyebrow">मध्य प्रदेश · आपका फ़ार्म</p><h2>नमस्ते किसान जी! 🙏</h2><p>आज का लेन-देन लिखें और अपने फ़ार्म का साफ़ हिसाब रखें।</p></div><a class="button" href="ledger.html">＋ नया हिसाब लिखें</a></section>
-<section class="dashboard-section" aria-labelledby="dashboardTitle"><div class="section-heading"><div><p class="eyebrow">एक नज़र में</p><h2 id="dashboardTitle">फ़ार्म की सुविधाएँ</h2></div><span class="status-pill"><span></span> हिसाब सर्वर और डिवाइस पर सुरक्षित</span></div>
-<div class="cards"><a class="card card-active" href="ledger.html"><span class="card-icon">💰</span><span><strong>आमदनी और खर्च</strong><small>हिसाब लिखें और देखें</small></span><span class="card-arrow">↗</span></a><a class="card card-active" href="ledger.html"><span class="card-icon">🌾</span><span><strong>फसल का हिसाब</strong><small>फ़सल के अनुसार खर्च देखें</small></span><span class="card-arrow">↗</span></a><article class="card"><span class="card-icon">🐄</span><span><strong>दूध और ग्राहक</strong><small>दूध, बिल और भुगतान</small></span><span class="coming">जल्द</span></article><article class="card"><span class="card-icon">🤝</span><span><strong>साझेदारी</strong><small>खर्च और लाभ का बँटवारा</small></span><span class="coming">जल्द</span></article><article class="card"><span class="card-icon">🧑‍🌾</span><span><strong>कर्मचारी</strong><small>हाज़िरी और वेतन</small></span><span class="coming">जल्द</span></article><a class="card card-active" href="ledger.html"><span class="card-icon">📊</span><span><strong>रिपोर्ट</strong><small>आमदनी और खर्च का सार</small></span><span class="card-arrow">↗</span></a></div></section>
-<footer><p>आपके रिकॉर्ड सर्वर पर सेव होते हैं और पुराने ब्राउज़र रिकॉर्ड सुरक्षित रखे जाते हैं।</p><span>Farm Management · किसानों के लिए, किसानों के साथ</span></footer></main><script defer src="../js/records.js"></script><script defer src="../js/auth.js"></script></body></html>
-
-
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38">
+  <title>Dashboard | Farm Management</title><link rel="stylesheet" href="../styles.css">
+  <script defer src="../js/dashboard.js"></script><script defer src="../js/app-shell.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner"><div><p class="eyebrow">FARM OVERVIEW</p><h1>Dashboard</h1><p class="header-caption">खेती का हिसाब, आसान तरीके से</p></div></div></header>
+  <main class="dashboard-main">
+    <section class="welcome dashboard-welcome"><div><p class="eyebrow">आपका फ़ार्म</p><h2>नमस्ते किसान जी! 🙏</h2><p>आज का साफ़ हिसाब, एक ही जगह।</p></div><div class="dashboard-date"><span>आज</span><strong id="dashboardDate"></strong></div></section>
+    <section class="dashboard-section dashboard-quick-actions"><div class="section-heading"><div><p class="eyebrow">रोज़ के काम</p><h2>क्या दर्ज करना है?</h2></div></div><div class="quick-action-grid">
+      <a href="vouchers.html?type=PURCHASE"><span>↓</span><strong>Purchase</strong><small>खरीद</small></a><a href="vouchers.html?type=SALES"><span>↑</span><strong>Sales</strong><small>बिक्री</small></a><a href="settlements.html?type=PAYMENT"><span>↗</span><strong>Payment</strong><small>भुगतान</small></a><a href="settlements.html?type=RECEIPT"><span>↙</span><strong>Receipt</strong><small>प्राप्ति</small></a><a href="attendance.html"><span>✓</span><strong>Daily Attendance</strong><small>हाजिरी</small></a><a href="milk.html"><span>◉</span><strong>Milk Delivery</strong><small>दूध डिलीवरी</small></a>
+    </div></section>
+    <p id="dashboardStatus" class="status-message" role="status" aria-live="polite">खाते का असली डेटा लोड हो रहा है…</p>
+    <section class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">आज का लेन-देन</p><h2>आज का सार</h2></div></div>
+      <div class="dashboard-metrics">
+        <article class="dashboard-metric"><span>आज की खरीद</span><strong id="todayPurchase">—</strong></article>
+        <article class="dashboard-metric"><span>आज की बिक्री</span><strong id="todaySales">—</strong></article>
+        <article class="dashboard-metric"><span>आज का भुगतान</span><strong id="todayPayment">—</strong></article>
+        <article class="dashboard-metric"><span>आज की प्राप्ति</span><strong id="todayReceipt">—</strong></article>
+      </div>
+    </section>
+    <section class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">बाकी हिसाब</p><h2>बकाया राशि</h2></div></div>
+      <div class="dashboard-metrics outstanding-metrics"><article class="dashboard-metric"><span>ग्राहकों से लेना</span><strong id="customerOutstanding">—</strong></article><article class="dashboard-metric"><span>विक्रेताओं को देना</span><strong id="vendorOutstanding">—</strong></article></div>
+    </section>
+    <section class="panel dashboard-recent"><div class="section-heading"><div><p class="eyebrow">हाल की प्रविष्टियाँ</p><h2>Recent Transactions</h2></div><label class="dashboard-filter">तारीख चुनें<input id="recentDateFilter" type="date" aria-label="फिल्टर की तारीख"></label></div>
+      <div class="table-wrap"><table class="responsive-table"><thead><tr><th>तारीख</th><th>नंबर</th><th>पार्टी</th><th>प्रकार</th><th class="numeric">राशि</th><th>स्थिति</th></tr></thead><tbody id="recentTransactions"></tbody></table><p id="recentEmpty" class="empty" hidden>अभी कोई लेन-देन दर्ज नहीं है।</p></div>
+    </section>
+  </main>
+</body>
+</html>

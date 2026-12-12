@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="hi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#245b38"><title>Milk Delivery | Farm Management</title><link rel="stylesheet" href="../styles.css"><script defer src="../js/milk.js"></script><script defer src="../js/app-shell.js"></script></head>
+<body>
+  <header class="site-header"><div class="header-inner"><div><p class="eyebrow">DAILY ROUTINE</p><h1>दूध डिलीवरी</h1><p class="header-caption">सुबह और शाम की मात्रा जल्दी दर्ज करें</p></div></div></header>
+  <main class="milk-page">
+    <section class="panel milk-entry-panel"><div class="milk-page-intro"><div><p class="eyebrow">आज की डिलीवरी</p><h2>ग्राहक के अनुसार दूध लिखें</h2><p class="note">सुबह या शाम की मात्रा भरें। कुल अपने आप निकलेगा।</p></div><label class="milk-date-field">तारीख<input id="milkDate" type="date" required></label></div>
+      <p id="milkStatus" class="status-message" role="status" aria-live="polite">ग्राहक लोड हो रहे हैं…</p>
+      <div id="milkCustomers" class="milk-customers"></div>
+      <div class="milk-save-bar"><span><small>कुल डिलीवरी राशि</small><strong id="milkGrandTotal">₹0.00</strong></span><button id="saveMilk" type="button">आज की डिलीवरी सेव करें</button></div>
+    </section>
+    <section class="panel milk-history-panel"><div class="section-heading"><div><p class="eyebrow">दूध का हिसाब</p><h2>डिलीवरी हिस्ट्री</h2></div></div>
+      <div class="milk-filters"><label>ग्राहक<select id="historyParty"></select></label><label>तारीख से<input id="historyFrom" type="date"></label><label>तारीख तक<input id="historyTo" type="date"></label><button id="loadMilkHistory" type="button" class="secondary">हिस्ट्री देखें</button></div>
+      <div id="milkHistorySummary" class="milk-history-summary" hidden></div>
+      <div id="milkHistoryRows" class="milk-history-list"></div><p id="milkHistoryEmpty" class="empty" hidden>इस अवधि में कोई डिलीवरी नहीं मिली।</p>
+    </section>
+    <section class="panel milk-billing-panel"><div class="section-heading"><div><p class="eyebrow">बिल बनाना</p><h2>दूध का बिल (Sales Invoice)</h2><p class="note">बिल बनने के बाद डिलीवरी लॉक हो जाएगी, और बिक्री केवल एक बार खाते में आएगी।</p></div></div>
+      <div class="milk-filters"><label>ग्राहक<select id="billParty"></select></label><label>बिल की अवधि<select id="billPeriod"><option value="WEEKLY">साप्ताहिक</option><option value="MONTHLY">मासिक</option><option value="CUSTOM">तारीख चुनें</option></select></label><label>से<input id="billFrom" type="date"></label><label>तक<input id="billTo" type="date"></label><button id="previewMilkBill" class="secondary" type="button">राशि देखें</button></div>
+      <div id="milkBillPreview" class="milk-bill-preview" hidden></div><p id="milkBillStatus" class="status-message" role="status" aria-live="polite" hidden></p><button id="createMilkInvoice" type="button" hidden>Sales Invoice बनाकर सेव करें</button>
+    </section>
+  </main>
+</body>
+</html>
